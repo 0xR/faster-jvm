@@ -19,10 +19,6 @@ class SpringSpeedApplicationTests {
 	private UserRepository userRepository;
 
 	@Test
-	void contextLoads() {
-	}
-
-	@Test
 	void testCreateUserAndFindByDomain() {
 		// Create test users with different email domains
 		User user1 = new User("testuser1", "testuser1@example.com");
