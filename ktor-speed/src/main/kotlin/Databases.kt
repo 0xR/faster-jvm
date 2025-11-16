@@ -7,12 +7,16 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.coroutines.runBlocking
 import java.sql.Connection
 import java.sql.DriverManager
 
 fun Application.configureDatabases() {
     val dbConnection: Connection = connectToPostgres(embedded = true)
     val cityService = CityService(dbConnection)
+    
+    // Configure Exposed database for users
+    configureUserDatabase()
     
     routing {
     
@@ -83,5 +87,36 @@ fun Application.connectToPostgres(embedded: Boolean): Connection {
         val password = environment.config.property("postgres.password").getString()
 
         return DriverManager.getConnection(url, user, password)
+    }
+}
+
+fun Application.configureUserDatabase() {
+    // For testing, use H2 in-memory database like the City service
+    val url = try {
+        environment.config.property("postgres.url").getString()
+    } catch (e: Exception) {
+        "jdbc:h2:mem:user_test;DB_CLOSE_DELAY=-1"
+    }
+    
+    val user = try {
+        environment.config.property("postgres.user").getString()
+    } catch (e: Exception) {
+        "root"
+    }
+    
+    val password = try {
+        environment.config.property("postgres.password").getString()
+    } catch (e: Exception) {
+        ""
+    }
+    
+    // Connect using Exposed
+    org.jetbrains.exposed.sql.Database.connect(url, user = user, password = password)
+    
+    // Create tables
+    runBlocking {
+        suspendTransaction {
+            org.jetbrains.exposed.sql.SchemaUtils.create(UserTable)
+        }
     }
 }

@@ -10,4 +10,8 @@ fun Application.module() {
     configureSerialization()
     configureDatabases()
     configureRouting()
+    
+    // Initialize user repository and configure user routes
+    val userRepository = PostgresUserRepository()
+    configureUserRouting(userRepository)
 }
