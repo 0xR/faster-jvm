@@ -29,8 +29,8 @@ for project in "${projects[@]}"; do
         echo -e "${BLUE}Testing $project...${NC}"
         cd "$project"
 
-        # Record start time
-        start_time=$(date +%s)
+        # Record start time in nanoseconds
+        start_time=$(date +%s.%N)
 
         # Run tests (use ./mvnw if available, otherwise mvn)
         if [ -f "./mvnw" ]; then
@@ -47,11 +47,11 @@ for project in "${projects[@]}"; do
             fi
         fi
 
-        # Record end time
-        end_time=$(date +%s)
+        # Record end time in nanoseconds
+        end_time=$(date +%s.%N)
 
-        # Calculate duration
-        duration=$((end_time - start_time))
+        # Calculate duration with decimal precision
+        duration=$(awk "BEGIN {printf \"%.3f\", $end_time - $start_time}")
         results[$project]=$duration
 
         cd ..
@@ -70,16 +70,14 @@ echo ""
 printf "%-20s %-15s %-10s\n" "Project" "Duration" "Status"
 echo "----------------------------------------------"
 
-total_time=0
+total_time="0"
 for project in "${projects[@]}"; do
     if [ -n "${results[$project]}" ]; then
         duration=${results[$project]}
         status=${statuses[$project]}
 
-        # Format duration (minutes and seconds)
-        minutes=$((duration / 60))
-        seconds=$((duration % 60))
-        duration_str=$(printf "%dm %ds" $minutes $seconds)
+        # Format duration with 2 decimal places
+        duration_str=$(printf "%.2fs" $duration)
 
         # Color code status
         if [ "$status" = "PASSED" ]; then
@@ -91,12 +89,10 @@ for project in "${projects[@]}"; do
         printf "%-20s %-15s " "$project" "$duration_str"
         echo -e "$status_colored"
 
-        total_time=$((total_time + duration))
+        total_time=$(awk "BEGIN {printf \"%.3f\", $total_time + $duration}")
     fi
 done
 
 echo "----------------------------------------------"
-total_minutes=$((total_time / 60))
-total_seconds=$((total_time % 60))
-echo -e "Total time: ${YELLOW}${total_minutes}m ${total_seconds}s${NC}"
+echo -e "Total time: ${YELLOW}$(printf "%.2fs" $total_time)${NC}"
 echo ""
