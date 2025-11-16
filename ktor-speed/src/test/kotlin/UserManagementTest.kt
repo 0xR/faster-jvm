@@ -1,5 +1,6 @@
 package com.example
 
+import io.ktor.client.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -8,22 +9,29 @@ import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.testing.*
 import kotlin.test.*
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 
 class UserManagementTest {
-    
-    @Test
-    fun testCreateUserAndFindByDomain() = testApplication {
+
+    private fun ApplicationTestBuilder.setupTestClient(): HttpClient {
         application {
             module()
         }
-        
+        return createClient {
+            install(ContentNegotiation) {
+                json()
+            }
+        }
+    }
+
+    @Test
+    fun testCreateUserAndFindByDomain() = testApplication {
+        val client = setupTestClient()
+
         // Create test users with different email domains
         val user1 = CreateUserRequest("testuser1", "testuser1@example.com")
-        val user2 = CreateUserRequest("testuser2", "testuser2@example.com")  
+        val user2 = CreateUserRequest("testuser2", "testuser2@example.com")
         val user3 = CreateUserRequest("testuser3", "testuser3@gmail.com")
-        
+
         // Create users via API
         val response1 = client.post("/api/users/create") {
             contentType(ContentType.Application.Json)
@@ -88,10 +96,8 @@ class UserManagementTest {
     
     @Test
     fun testUserSearch() = testApplication {
-        application {
-            module()
-        }
-        
+        val client = setupTestClient()
+
         // Create a test user
         val user = CreateUserRequest("searchuser", "search@example.com")
         val createResponse = client.post("/api/users/create") {
@@ -109,12 +115,10 @@ class UserManagementTest {
         assertEquals("searchuser", foundUsers[0].username)
     }
     
-    @Test 
+    @Test
     fun testUserStats() = testApplication {
-        application {
-            module()
-        }
-        
+        val client = setupTestClient()
+
         // Get initial stats
         val statsResponse = client.get("/api/users/stats")
         assertEquals(HttpStatusCode.OK, statsResponse.status)
@@ -126,10 +130,8 @@ class UserManagementTest {
     
     @Test
     fun testDuplicateUsernameValidation() = testApplication {
-        application {
-            module()
-        }
-        
+        val client = setupTestClient()
+
         // Create first user
         val user1 = CreateUserRequest("duplicatetest", "first@example.com")
         val response1 = client.post("/api/users/create") {
@@ -152,10 +154,8 @@ class UserManagementTest {
     
     @Test
     fun testDuplicateEmailValidation() = testApplication {
-        application {
-            module()
-        }
-        
+        val client = setupTestClient()
+
         // Create first user
         val user1 = CreateUserRequest("emailtest1", "duplicate@example.com")
         val response1 = client.post("/api/users/create") {
