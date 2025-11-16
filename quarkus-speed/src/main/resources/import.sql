@@ -1,6 +1,9 @@
--- This file allow to write SQL commands that will be emitted in test and dev.
--- The commands are commented as their support depends of the database
--- insert into myentity (id, field) values(1, 'field-1');
--- insert into myentity (id, field) values(2, 'field-2');
--- insert into myentity (id, field) values(3, 'field-3');
--- alter sequence myentity_seq restart with 4;
+-- Initial test data for User entity
+-- This file is automatically executed when using quarkus.hibernate-orm.sql-load-script=import.sql
+-- Comment out or remove entries if you don't want initial data
+
+-- Sample users for testing (uncomment if needed)
+-- INSERT INTO users (id, username, email, created_at) VALUES 
+-- (nextval('hibernate_sequence'), 'admin', 'admin@quarkus.test', current_timestamp),
+-- (nextval('hibernate_sequence'), 'testuser', 'test@quarkus.test', current_timestamp),
+-- (nextval('hibernate_sequence'), 'developer', 'dev@quarkus.test', current_timestamp);
