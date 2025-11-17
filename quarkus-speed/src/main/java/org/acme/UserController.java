@@ -1,13 +1,17 @@
 package org.acme;
 
+import java.net.URI;
+import java.util.List;
+import java.util.Optional;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import java.net.URI;
-import java.util.List;
-import java.util.Optional;
+import org.acme.dto.request.CreateUserRequest;
+import org.acme.dto.request.UpdateEmailRequest;
+import org.acme.dto.response.ErrorResponse;
+import org.acme.dto.response.UserStats;
 
 @Path("/api/users")
 @Produces(MediaType.APPLICATION_JSON)
@@ -135,42 +139,5 @@ public class UserController {
         stats.setRecentUsersCount(Math.min(5, recentUsers.size()));
         
         return Response.ok(stats).build();
-    }
-    
-    // DTOs for request/response
-    public static class CreateUserRequest {
-        private String username;
-        private String email;
-        
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    public static class UpdateEmailRequest {
-        private String email;
-        
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    public static class ErrorResponse {
-        private String error;
-        
-        public ErrorResponse() {}
-        public ErrorResponse(String error) { this.error = error; }
-        public String getError() { return error; }
-        public void setError(String error) { this.error = error; }
-    }
-    
-    public static class UserStats {
-        private long totalUsers;
-        private int recentUsersCount;
-        
-        public long getTotalUsers() { return totalUsers; }
-        public void setTotalUsers(long totalUsers) { this.totalUsers = totalUsers; }
-        public int getRecentUsersCount() { return recentUsersCount; }
-        public void setRecentUsersCount(int recentUsersCount) { this.recentUsersCount = recentUsersCount; }
     }
 }

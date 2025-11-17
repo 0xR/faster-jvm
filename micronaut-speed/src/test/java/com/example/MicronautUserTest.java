@@ -1,9 +1,9 @@
 package com.example;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import com.example.dto.request.CreateUserRequest;
 import com.example.model.User;
 import com.example.repository.UserRepository;
 import io.micronaut.core.type.Argument;
@@ -31,12 +31,12 @@ class MicronautUserTest {
     @Test
     void testCreateUserAndFindByDomain() {
         // Create test users with different email domains via API
-        String user1Json = "{\"username\":\"testuser1\",\"email\":\"testuser1@example.com\"}";
-        String user2Json = "{\"username\":\"testuser2\",\"email\":\"testuser2@example.com\"}";
-        String user3Json = "{\"username\":\"testuser3\",\"email\":\"testuser3@gmail.com\"}";
+        CreateUserRequest user1Request = new CreateUserRequest("testuser1", "testuser1@example.com");
+        CreateUserRequest user2Request = new CreateUserRequest("testuser2", "testuser2@example.com");
+        CreateUserRequest user3Request = new CreateUserRequest("testuser3", "testuser3@gmail.com");
 
         // Create user 1 via POST /api/users/create
-        HttpRequest<?> request1 = HttpRequest.POST("/api/users/create", user1Json);
+        HttpRequest<?> request1 = HttpRequest.POST("/api/users/create", user1Request);
         HttpResponse<User> response1 = client.toBlocking().exchange(request1, User.class);
         assertEquals(HttpStatus.CREATED, response1.status());
         User savedUser1 = response1.body();
@@ -46,7 +46,7 @@ class MicronautUserTest {
         assertEquals("testuser1@example.com", savedUser1.getEmail());
 
         // Create user 2
-        HttpRequest<?> request2 = HttpRequest.POST("/api/users/create", user2Json);
+        HttpRequest<?> request2 = HttpRequest.POST("/api/users/create", user2Request);
         HttpResponse<User> response2 = client.toBlocking().exchange(request2, User.class);
         assertEquals(HttpStatus.CREATED, response2.status());
         User savedUser2 = response2.body();
@@ -56,7 +56,7 @@ class MicronautUserTest {
         assertEquals("testuser2@example.com", savedUser2.getEmail());
 
         // Create user 3
-        HttpRequest<?> request3 = HttpRequest.POST("/api/users/create", user3Json);
+        HttpRequest<?> request3 = HttpRequest.POST("/api/users/create", user3Request);
         HttpResponse<User> response3 = client.toBlocking().exchange(request3, User.class);
         assertEquals(HttpStatus.CREATED, response3.status());
         User savedUser3 = response3.body();
@@ -72,6 +72,8 @@ class MicronautUserTest {
         List<User> exampleDomainUsers = domainResponse1.body();
         assertNotNull(exampleDomainUsers);
         assertEquals(2, exampleDomainUsers.size());
+        assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.getEmail().equals("testuser1@example.com")));
+        assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.getEmail().equals("testuser2@example.com")));
 
         // Find users by domain "gmail.com"
         HttpRequest<?> domainRequest2 = HttpRequest.GET("/api/users/by-domain?domain=gmail.com");
@@ -80,6 +82,7 @@ class MicronautUserTest {
         List<User> gmailDomainUsers = domainResponse2.body();
         assertNotNull(gmailDomainUsers);
         assertEquals(1, gmailDomainUsers.size());
+        assertEquals("testuser3@gmail.com", gmailDomainUsers.get(0).getEmail());
 
         // Test with non-existent domain
         HttpRequest<?> domainRequest3 = HttpRequest.GET("/api/users/by-domain?domain=nonexistent.com");

@@ -1,14 +1,17 @@
 package com.example.spring_speed.controller;
 
+import java.util.List;
+import java.util.Optional;
+import com.example.spring_speed.dto.request.CreateUserRequest;
+import com.example.spring_speed.dto.request.UpdateEmailRequest;
+import com.example.spring_speed.dto.response.ErrorResponse;
+import com.example.spring_speed.dto.response.UserStats;
 import com.example.spring_speed.model.User;
 import com.example.spring_speed.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/users")
@@ -97,41 +100,5 @@ public class UserController {
         stats.setRecentUsersCount(Math.min(5, recentUsers.size()));
         
         return ResponseEntity.ok(stats);
-    }
-    
-    // DTOs for request/response
-    public static class CreateUserRequest {
-        private String username;
-        private String email;
-        
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    public static class UpdateEmailRequest {
-        private String email;
-        
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    public static class ErrorResponse {
-        private String error;
-        
-        public ErrorResponse(String error) { this.error = error; }
-        public String getError() { return error; }
-        public void setError(String error) { this.error = error; }
-    }
-    
-    public static class UserStats {
-        private long totalUsers;
-        private int recentUsersCount;
-        
-        public long getTotalUsers() { return totalUsers; }
-        public void setTotalUsers(long totalUsers) { this.totalUsers = totalUsers; }
-        public int getRecentUsersCount() { return recentUsersCount; }
-        public void setRecentUsersCount(int recentUsersCount) { this.recentUsersCount = recentUsersCount; }
     }
 }

@@ -1,17 +1,18 @@
 package com.example.controller;
 
+import java.util.List;
+import java.util.Optional;
+import com.example.dto.request.CreateUserRequest;
+import com.example.dto.request.UpdateEmailRequest;
+import com.example.dto.response.ErrorResponse;
+import com.example.dto.response.UserStats;
 import com.example.model.User;
 import com.example.repository.UserRepository;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.annotation.*;
-import io.micronaut.serde.annotation.Serdeable;
-
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-import java.util.List;
-import java.util.Optional;
 
 @Controller("/api/users")
 public class UserController {
@@ -102,50 +103,5 @@ public class UserController {
         stats.setRecentUsersCount(Math.min(5, recentUsers.size()));
         
         return HttpResponse.ok(stats);
-    }
-    
-    // DTOs for request/response
-    @Serdeable
-    public static class CreateUserRequest {
-        @NotNull
-        private String username;
-        
-        @NotNull
-        private String email;
-        
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    @Serdeable
-    public static class UpdateEmailRequest {
-        @NotNull
-        private String email;
-        
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-    }
-    
-    @Serdeable
-    public static class ErrorResponse {
-        private String error;
-        
-        public ErrorResponse() {}
-        public ErrorResponse(String error) { this.error = error; }
-        public String getError() { return error; }
-        public void setError(String error) { this.error = error; }
-    }
-    
-    @Serdeable
-    public static class UserStats {
-        private long totalUsers;
-        private int recentUsersCount;
-        
-        public long getTotalUsers() { return totalUsers; }
-        public void setTotalUsers(long totalUsers) { this.totalUsers = totalUsers; }
-        public int getRecentUsersCount() { return recentUsersCount; }
-        public void setRecentUsersCount(int recentUsersCount) { this.recentUsersCount = recentUsersCount; }
     }
 }
