@@ -15,7 +15,7 @@ import static org.hamcrest.Matchers.*;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class SpringSpeedApplicationTests {
+class SpringUserTest {
 
 	@Autowired
 	private MockMvc mockMvc;

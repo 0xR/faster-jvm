@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @MicronautTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class MicronautSpeedTest {
+class MicronautUserTest {
 
     @Inject
     @Client("/")

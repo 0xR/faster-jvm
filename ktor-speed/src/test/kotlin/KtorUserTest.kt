@@ -10,7 +10,7 @@ import io.ktor.server.testing.*
 import kotlin.test.*
 import kotlinx.serialization.json.Json
 
-class UserManagementTest {
+class KtorUserTest {
 
     private fun ApplicationTestBuilder.setupTestClient(): HttpClient {
         application {

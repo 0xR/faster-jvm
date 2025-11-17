@@ -2,15 +2,13 @@ package org.acme;
 
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
 @QuarkusTest
-class UserRepositoryTest {
+class QuarkusUserTest {
 
     @Inject
     UserRepository userRepository;
