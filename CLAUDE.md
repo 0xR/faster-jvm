@@ -55,6 +55,16 @@ docker compose down -v  # -v removes data volumes
 
 All projects use Maven. Commands must be run from within each project directory.
 
+### Continuous Testing
+
+All four frameworks support continuous testing (automatically re-running tests when files change):
+
+- **Quarkus**: Built-in continuous testing (`./mvnw quarkus:dev` then press 'r')
+- **Spring Boot, Micronaut, Ktor**: Use fizzed-watcher-maven-plugin (`./mvnw fizzed-watcher:run` or
+  `mvn fizzed-watcher:run`)
+
+This feature is ideal for test-driven development (TDD) workflows.
+
 ### Spring Boot (spring-speed/)
 
 ```bash
@@ -69,6 +79,9 @@ java -jar target/spring-speed-0.0.1-SNAPSHOT.jar
 
 # Run tests
 ./mvnw test
+
+# Run tests continuously (auto re-run on file changes)
+./mvnw fizzed-watcher:run
 ```
 
 ### Quarkus (quarkus-speed/)
@@ -98,6 +111,11 @@ java -jar target/quarkus-app/quarkus-run.jar
 
 # Run tests
 ./mvnw test
+
+# Run tests continuously (built-in with Quarkus)
+./mvnw quarkus:dev
+# Then press 'r' to enable continuous testing
+# Or use: ./mvnw quarkus:test
 ```
 
 ### Micronaut (micronaut-speed/)
@@ -114,6 +132,9 @@ java -jar target/micronaut-speed-0.1.jar
 
 # Run tests
 ./mvnw test
+
+# Run tests continuously (auto re-run on file changes)
+./mvnw fizzed-watcher:run
 ```
 
 Key Micronaut features:
@@ -132,6 +153,9 @@ java -jar target/ktor-speed-0.0.1-jar-with-dependencies.jar
 
 # Run tests
 mvn test
+
+# Run tests continuously (auto re-run on file changes)
+mvn fizzed-watcher:run
 ```
 
 Server starts at http://0.0.0.0:8080 when successful.
@@ -159,7 +183,12 @@ Ktor uses a modular plugin-based architecture with separate files:
 - **Ktor**: Direct JDBC with Exposed ORM or Ktorm
 
 ### Testing Considerations
-Each framework has H2 database dependencies for testing alongside PostgreSQL drivers. Tests can run without the Docker PostgreSQL instance.
+
+- Each framework has H2 database dependencies for testing alongside PostgreSQL drivers
+- Tests can run without the Docker PostgreSQL instance
+- All frameworks support continuous testing for TDD workflows:
+  - **Quarkus**: Native support via `quarkus:dev` mode
+  - **Spring Boot/Micronaut/Ktor**: Via fizzed-watcher-maven-plugin
 
 ## Development Workflow
 
