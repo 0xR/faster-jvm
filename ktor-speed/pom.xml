@@ -198,6 +198,26 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>com.fizzed</groupId>
+                <artifactId>fizzed-watcher-maven-plugin</artifactId>
+                <version>1.0.6</version>
+                <configuration>
+                    <watches>
+                        <watch>
+                            <directory>src/main/kotlin</directory>
+                        </watch>
+                        <watch>
+                            <directory>src/test/kotlin</directory>
+                        </watch>
+                    </watches>
+                    <goals>
+                        <goal>compile</goal>
+                        <goal>test-compile</goal>
+                        <goal>test</goal>
+                    </goals>
+                </configuration>
+            </plugin>
 
         </plugins>
     </build>
