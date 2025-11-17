@@ -1,62 +1,84 @@
 package com.example.spring_speed;
 
-import com.example.spring_speed.model.User;
-import com.example.spring_speed.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class SpringSpeedApplicationTests {
 
 	@Autowired
-	private UserRepository userRepository;
+	private MockMvc mockMvc;
 
 	@Test
-	void testCreateUserAndFindByDomain() {
-		// Create test users with different email domains
-		User user1 = new User("testuser1", "testuser1@example.com");
-		User user2 = new User("testuser2", "testuser2@example.com");
-		User user3 = new User("testuser3", "testuser3@gmail.com");
-		
-		// Save users to the database
-		User savedUser1 = userRepository.save(user1);
-		User savedUser2 = userRepository.save(user2);
-		User savedUser3 = userRepository.save(user3);
-		
-		// Verify users were created successfully
-		assertNotNull(savedUser1.getId());
-		assertNotNull(savedUser2.getId());
-		assertNotNull(savedUser3.getId());
-		assertEquals("testuser1@example.com", savedUser1.getEmail());
-		assertEquals("testuser2@example.com", savedUser2.getEmail());
-		assertEquals("testuser3@gmail.com", savedUser3.getEmail());
-		
-		// Find users by domain "example.com"
-		List<User> exampleDomainUsers = userRepository.findByEmailDomain("example.com");
-		
-		// Verify results
-		assertEquals(2, exampleDomainUsers.size());
-		assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.getEmail().equals("testuser1@example.com")));
-		assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.getEmail().equals("testuser2@example.com")));
-		assertFalse(exampleDomainUsers.stream().anyMatch(u -> u.getEmail().equals("testuser3@gmail.com")));
-		
+	void testCreateUserAndFindByDomain() throws Exception {
+		// Create test users with different email domains via API
+		String user1Json = "{\"username\":\"testuser1\",\"email\":\"testuser1@example.com\"}";
+		String user2Json = "{\"username\":\"testuser2\",\"email\":\"testuser2@example.com\"}";
+		String user3Json = "{\"username\":\"testuser3\",\"email\":\"testuser3@gmail.com\"}";
+
+		// Create user 1 via POST /api/users/create
+		mockMvc.perform(post("/api/users/create")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(user1Json))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").isNotEmpty())
+			.andExpect(jsonPath("$.username").value("testuser1"))
+			.andExpect(jsonPath("$.email").value("testuser1@example.com"));
+
+		// Create user 2
+		mockMvc.perform(post("/api/users/create")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(user2Json))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").isNotEmpty())
+			.andExpect(jsonPath("$.username").value("testuser2"))
+			.andExpect(jsonPath("$.email").value("testuser2@example.com"));
+
+		// Create user 3
+		mockMvc.perform(post("/api/users/create")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(user3Json))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").isNotEmpty())
+			.andExpect(jsonPath("$.username").value("testuser3"))
+			.andExpect(jsonPath("$.email").value("testuser3@gmail.com"));
+
+		// Find users by domain "example.com" via GET /api/users/by-domain?domain=example.com
+		mockMvc.perform(get("/api/users/by-domain")
+				.param("domain", "example.com"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[*].email", containsInAnyOrder(
+				"testuser1@example.com",
+				"testuser2@example.com"
+			)));
+
 		// Find users by domain "gmail.com"
-		List<User> gmailDomainUsers = userRepository.findByEmailDomain("gmail.com");
-		
-		// Verify results
-		assertEquals(1, gmailDomainUsers.size());
-		assertEquals("testuser3@gmail.com", gmailDomainUsers.get(0).getEmail());
-		
+		mockMvc.perform(get("/api/users/by-domain")
+				.param("domain", "gmail.com"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].email").value("testuser3@gmail.com"));
+
 		// Test with non-existent domain
-		List<User> nonExistentDomainUsers = userRepository.findByEmailDomain("nonexistent.com");
-		assertTrue(nonExistentDomainUsers.isEmpty());
+		mockMvc.perform(get("/api/users/by-domain")
+				.param("domain", "nonexistent.com"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$").isArray())
+			.andExpect(jsonPath("$.length()").value(0));
 	}
 
 }

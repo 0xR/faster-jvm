@@ -6,9 +6,8 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
 
 @QuarkusTest
 class UserRepositoryTest {
@@ -16,52 +15,79 @@ class UserRepositoryTest {
     @Inject
     UserRepository userRepository;
 
-    @BeforeEach
-    @Transactional
-    void setUp() {
-        // Clean up the database before each test
-        userRepository.deleteAll();
-    }
-
     @Test
-    @Transactional
     void testCreateUserAndFindByDomain() {
-        // Create test users with different email domains
-        User user1 = new User("testuser1", "testuser1@example.com");
-        User user2 = new User("testuser2", "testuser2@example.com");
-        User user3 = new User("testuser3", "testuser3@gmail.com");
-        
-        // Save users to the database
-        userRepository.persist(user1);
-        userRepository.persist(user2);
-        userRepository.persist(user3);
-        
-        // Verify users were created successfully
-        assertNotNull(user1.id);
-        assertNotNull(user2.id);
-        assertNotNull(user3.id);
-        assertEquals("testuser1@example.com", user1.email);
-        assertEquals("testuser2@example.com", user2.email);
-        assertEquals("testuser3@gmail.com", user3.email);
-        
-        // Find users by domain "example.com"
-        List<User> exampleDomainUsers = userRepository.findByEmailDomain("example.com");
-        
-        // Verify results
-        assertEquals(2, exampleDomainUsers.size());
-        assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.email.equals("testuser1@example.com")));
-        assertTrue(exampleDomainUsers.stream().anyMatch(u -> u.email.equals("testuser2@example.com")));
-        assertFalse(exampleDomainUsers.stream().anyMatch(u -> u.email.equals("testuser3@gmail.com")));
-        
+        // Create test users with different email domains via API
+        String user1Json = "{\"username\":\"testuser1\",\"email\":\"testuser1@example.com\"}";
+        String user2Json = "{\"username\":\"testuser2\",\"email\":\"testuser2@example.com\"}";
+        String user3Json = "{\"username\":\"testuser3\",\"email\":\"testuser3@gmail.com\"}";
+
+        // Create user 1 via POST /api/users/create
+        given()
+            .contentType("application/json")
+            .body(user1Json)
+        .when()
+            .post("/api/users/create")
+        .then()
+            .statusCode(201)
+            .body("id", notNullValue())
+            .body("username", equalTo("testuser1"))
+            .body("email", equalTo("testuser1@example.com"));
+
+        // Create user 2
+        given()
+            .contentType("application/json")
+            .body(user2Json)
+        .when()
+            .post("/api/users/create")
+        .then()
+            .statusCode(201)
+            .body("id", notNullValue())
+            .body("username", equalTo("testuser2"))
+            .body("email", equalTo("testuser2@example.com"));
+
+        // Create user 3
+        given()
+            .contentType("application/json")
+            .body(user3Json)
+        .when()
+            .post("/api/users/create")
+        .then()
+            .statusCode(201)
+            .body("id", notNullValue())
+            .body("username", equalTo("testuser3"))
+            .body("email", equalTo("testuser3@gmail.com"));
+
+        // Find users by domain "example.com" via GET /api/users/by-domain?domain=example.com
+        given()
+            .queryParam("domain", "example.com")
+        .when()
+            .get("/api/users/by-domain")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(2))
+            .body("email", containsInAnyOrder(
+                "testuser1@example.com",
+                "testuser2@example.com"
+            ));
+
         // Find users by domain "gmail.com"
-        List<User> gmailDomainUsers = userRepository.findByEmailDomain("gmail.com");
-        
-        // Verify results
-        assertEquals(1, gmailDomainUsers.size());
-        assertEquals("testuser3@gmail.com", gmailDomainUsers.get(0).email);
-        
+        given()
+            .queryParam("domain", "gmail.com")
+        .when()
+            .get("/api/users/by-domain")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(1))
+            .body("email[0]", equalTo("testuser3@gmail.com"));
+
         // Test with non-existent domain
-        List<User> nonExistentDomainUsers = userRepository.findByEmailDomain("nonexistent.com");
-        assertTrue(nonExistentDomainUsers.isEmpty());
+        given()
+            .queryParam("domain", "nonexistent.com")
+        .when()
+            .get("/api/users/by-domain")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(0));
     }
 }

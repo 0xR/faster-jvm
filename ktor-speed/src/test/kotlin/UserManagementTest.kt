@@ -56,10 +56,13 @@ class UserManagementTest {
         val savedUser1 = Json.decodeFromString<User>(response1.bodyAsText())
         val savedUser2 = Json.decodeFromString<User>(response2.bodyAsText())
         val savedUser3 = Json.decodeFromString<User>(response3.bodyAsText())
-        
+
         assertNotNull(savedUser1.id)
         assertNotNull(savedUser2.id)
         assertNotNull(savedUser3.id)
+        assertEquals("testuser1", savedUser1.username)
+        assertEquals("testuser2", savedUser2.username)
+        assertEquals("testuser3", savedUser3.username)
         assertEquals("testuser1@example.com", savedUser1.email)
         assertEquals("testuser2@example.com", savedUser2.email)
         assertEquals("testuser3@gmail.com", savedUser3.email)
