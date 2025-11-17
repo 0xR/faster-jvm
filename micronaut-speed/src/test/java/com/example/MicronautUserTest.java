@@ -1,5 +1,9 @@
 package com.example;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.List;
 import com.example.model.User;
 import com.example.repository.UserRepository;
 import io.micronaut.core.type.Argument;
@@ -10,13 +14,8 @@ import io.micronaut.http.client.HttpClient;
 import io.micronaut.http.client.annotation.Client;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @MicronautTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -28,12 +27,6 @@ class MicronautUserTest {
 
     @Inject
     private UserRepository userRepository;
-
-    @BeforeEach
-    void cleanup() {
-        // Clean up the database before each test
-        userRepository.deleteAll();
-    }
 
     @Test
     void testCreateUserAndFindByDomain() {

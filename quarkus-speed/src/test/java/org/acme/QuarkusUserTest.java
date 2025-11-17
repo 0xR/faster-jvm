@@ -1,18 +1,13 @@
 package org.acme;
 
-import io.quarkus.test.junit.QuarkusTest;
-import jakarta.inject.Inject;
-import org.junit.jupiter.api.Test;
-
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
+import io.quarkus.test.junit.QuarkusTest;
+import org.junit.jupiter.api.Test;
+
 @QuarkusTest
 class QuarkusUserTest {
-
-    @Inject
-    UserRepository userRepository;
-
     @Test
     void testCreateUserAndFindByDomain() {
         // Create test users with different email domains via API
