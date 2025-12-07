@@ -14,4 +14,4 @@ echo "This will use Paketo buildpacks to create a GraalVM native image"
 
 echo ""
 echo "Image built successfully!"
-echo "Run with: docker run -i --rm -p 8080:8080 -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/speedtest spring-speed:native"
+echo "Run with: ./run-image.sh"

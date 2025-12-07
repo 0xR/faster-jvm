@@ -9,4 +9,4 @@ docker build -t ktor-speed:jvm .
 
 echo ""
 echo "Image built successfully!"
-echo "Run with: docker run -i --rm -p 8080:8080 ktor-speed:jvm"
+echo "Run with: ./run-image.sh"
