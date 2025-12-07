@@ -1,5 +1,41 @@
 # JVM Framework Performance Comparison
 
+## Docker Image Size Comparison
+
+Images built by `build-image.sh` scripts:
+
+| Framework | Image Type | Total Size | Main Component | Component Size | Base/Runtime | Notes |
+|-----------|-----------|------------|----------------|----------------|--------------|-------|
+| **Quarkus** | Native | **139 MB** | Native Executable | **109 MB** | UBI9 Micro | Smallest overall image ⚡ |
+| **Ktor** | JVM | **228 MB** | Application JAR | 22.6 MB | JRE 21 (164 MB) | Smallest JAR |
+| **Micronaut** | Native | **238 MB** | Native Executable | **128 MB** | UBI9 Minimal | - |
+| **Spring Boot** | JVM* | **375 MB** | Application JARs | 56.9 MB | JRE 25 (275 MB) | *Uses Cloud Native Buildpacks |
+
+### Key Findings
+
+1. **Quarkus Native** achieves the smallest overall image at 139 MB with a 109 MB native executable
+2. **Ktor JVM** is the smallest JVM-based image at 228 MB, with the smallest application JAR (22.6 MB)
+3. **Micronaut Native** produces a 238 MB image with a 128 MB native executable
+4. **Spring Boot** uses Cloud Native Buildpacks which created a JVM image (375 MB) despite the script requesting native compilation
+5. Native executables (109-128 MB) are compact but still larger than JARs (22-57 MB)
+6. JVM images require a full JRE/JDK (164-275 MB), which dominates the total image size
+
+### Image Breakdown
+
+**Native Images:**
+- Use minimal base images (UBI Micro/Minimal)
+- Single native executable contains all application code
+- No JRE/JDK required at runtime
+- Faster startup times and lower memory footprint
+
+**JVM Images:**
+- Require full JRE (164-275 MB depending on version)
+- Application code as JAR files (22-57 MB)
+- Additional dependencies as separate JARs
+- More portable across different architectures
+
+---
+
 ## Test Execution Times
 
 ### Quarkus
