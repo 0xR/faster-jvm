@@ -91,24 +91,26 @@ fun Application.connectToPostgres(embedded: Boolean): Connection {
 }
 
 fun Application.configureUserDatabase() {
-    // For testing, use H2 in-memory database like the City service
-    val url = try {
+    // Try environment variables first, then config file, then default to H2
+    val url = System.getenv("POSTGRES_URL") ?: try {
         environment.config.property("postgres.url").getString()
     } catch (e: Exception) {
         "jdbc:h2:mem:user_test;DB_CLOSE_DELAY=-1"
     }
     
-    val user = try {
+    val user = System.getenv("POSTGRES_USER") ?: try {
         environment.config.property("postgres.user").getString()
     } catch (e: Exception) {
         "root"
     }
     
-    val password = try {
+    val password = System.getenv("POSTGRES_PASSWORD") ?: try {
         environment.config.property("postgres.password").getString()
     } catch (e: Exception) {
         ""
     }
+    
+    log.info("Connecting to database at: $url with user: $user")
     
     // Connect using Exposed
     org.jetbrains.exposed.sql.Database.connect(url, user = user, password = password)
