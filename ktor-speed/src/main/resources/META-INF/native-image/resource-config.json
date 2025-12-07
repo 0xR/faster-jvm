@@ -1,0 +1,28 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": ".*\\.yaml"
+      },
+      {
+        "pattern": ".*\\.yml"
+      },
+      {
+        "pattern": ".*\\.conf"
+      },
+      {
+        "pattern": ".*\\.xml"
+      },
+      {
+        "pattern": ".*\\.properties"
+      },
+      {
+        "pattern": "application\\.yaml"
+      },
+      {
+        "pattern": "logback\\.xml"
+      }
+    ]
+  },
+  "bundles": []
+}
