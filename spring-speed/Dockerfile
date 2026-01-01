@@ -11,8 +11,8 @@ FROM ghcr.io/graalvm/native-image-community:25-ol9 AS builder
 WORKDIR /build
 
 # Copy maven wrapper and pom
-COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+COPY .mvn/ .mvn/
 
 # Download dependencies (cached layer)
 RUN ./mvnw dependency:go-offline
@@ -20,8 +20,8 @@ RUN ./mvnw dependency:go-offline
 # Copy source code
 COPY src/ src/
 
-# Build native image
-RUN ./mvnw -Pnative native:compile
+# Build native image using the native profile provided by spring-boot-starter-parent
+RUN ./mvnw -Pnative native:compile -DskipTests
 
 # Stage 2: Runtime
 FROM registry.access.redhat.com/ubi9/ubi-minimal:9.6

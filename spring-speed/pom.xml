@@ -63,6 +63,10 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 			<plugin>
+				<groupId>org.graalvm.buildtools</groupId>
+				<artifactId>native-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
 				<groupId>com.fizzed</groupId>
 				<artifactId>fizzed-watcher-maven-plugin</artifactId>
 				<version>1.0.6</version>
