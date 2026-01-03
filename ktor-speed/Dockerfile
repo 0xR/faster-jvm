@@ -20,7 +20,7 @@ RUN mvn dependency:go-offline
 # Copy source code
 COPY src/ src/
 
-# Build fat JAR (required for native-image tool)
+# Build fat JAR
 RUN mvn package -DskipTests
 
 # Stage 2: Build native image with GraalVM
@@ -31,18 +31,16 @@ WORKDIR /app
 # Copy the fat JAR from builder
 COPY --from=builder /build/target/ktor-speed-0.0.1-jar-with-dependencies.jar ./app.jar
 
-# Copy reflection and resource configuration for GraalVM
-COPY --from=builder /build/src/main/resources/META-INF/native-image /app/META-INF/native-image
-
 # Build native image
 RUN native-image \
     --no-fallback \
     --enable-http \
     --enable-https \
-    -H:ReflectionConfigurationFiles=/app/META-INF/native-image/reflect-config.json \
-    -H:ResourceConfigurationFiles=/app/META-INF/native-image/resource-config.json \
+    --initialize-at-build-time=ch.qos.logback \
+    --initialize-at-build-time=org.slf4j \
+    -H:+InstallExitHandlers \
+    -H:+ReportUnsupportedElementsAtRuntime \
     -H:+ReportExceptionStackTraces \
-    --initialize-at-build-time=org.slf4j.LoggerFactory,org.slf4j.impl.StaticLoggerBinder,ch.qos.logback \
     -jar app.jar \
     ktor-speed-native
 
