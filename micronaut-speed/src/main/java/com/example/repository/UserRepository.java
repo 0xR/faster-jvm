@@ -2,7 +2,8 @@ package com.example.repository;
 
 import com.example.model.User;
 import io.micronaut.data.annotation.Query;
-import io.micronaut.data.annotation.Repository;
+import io.micronaut.data.jdbc.annotation.JdbcRepository;
+import io.micronaut.data.model.query.builder.sql.Dialect;
 import io.micronaut.data.repository.CrudRepository;
 
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
+@JdbcRepository(dialect = Dialect.POSTGRES)
 public interface UserRepository extends CrudRepository<@Valid User, @NotNull Long> {
     
     // Find user by username
@@ -20,14 +21,14 @@ public interface UserRepository extends CrudRepository<@Valid User, @NotNull Lon
     Optional<User> findByEmail(String email);
     
     // Find users by username containing (case-insensitive search)
-    @Query("SELECT u FROM User u WHERE LOWER(u.username) LIKE LOWER(CONCAT('%', :username, '%'))")
+    @Query("SELECT * FROM users WHERE LOWER(username) LIKE LOWER(CONCAT('%', :username, '%'))")
     List<User> findByUsernameContainingIgnoreCase(@NotNull String username);
     
     // Find users by email domain
-    @Query("SELECT u FROM User u WHERE u.email LIKE CONCAT('%@', :domain)")
+    @Query("SELECT * FROM users WHERE email LIKE CONCAT('%@', :domain)")
     List<User> findByEmailDomain(@NotNull String domain);
     
     // Get all users ordered by creation date
-    @Query("SELECT u FROM User u ORDER BY u.createdAt DESC")
+    @Query("SELECT * FROM users ORDER BY created_at DESC")
     List<User> findAllOrderByCreatedAtDesc();
 }

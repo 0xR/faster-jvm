@@ -1,3 +1,41 @@
+# Micronaut Speed Test - Native Image
+
+This project demonstrates Micronaut's native image capabilities with GraalVM.
+
+## Building
+
+### Docker Native Image (Recommended)
+
+Micronaut provides built-in support for creating Docker images with native executables using `-Dpackaging=docker-native`:
+
+```bash
+./build-image.sh
+```
+
+This command:
+- Compiles the application to a GraalVM native executable inside Docker
+- Creates an optimized Docker image automatically
+- Uses `ghcr.io/graalvm/native-image-community:21-ol9` as the build image
+- Produces a minimal runtime image (~166MB)
+
+No custom Dockerfile is needed - Micronaut handles everything!
+
+### Running
+
+Start the database first:
+```bash
+cd ../docker && docker-compose up -d
+```
+
+Then run the image:
+```bash
+./run-image.sh
+```
+
+The application will start in milliseconds and listen on port 8080.
+
+---
+
 ## Micronaut 4.10.2 Documentation
 
 - [User Guide](https://docs.micronaut.io/4.10.2/guide/index.html)

@@ -1,36 +1,34 @@
 package com.example.model;
 
 import io.micronaut.data.annotation.DateCreated;
+import io.micronaut.data.annotation.GeneratedValue;
+import io.micronaut.data.annotation.Id;
+import io.micronaut.data.annotation.MappedEntity;
 import io.micronaut.serde.annotation.Serdeable;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "users")
+@MappedEntity("users")
 @Serdeable
 public class User {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(GeneratedValue.Type.IDENTITY)
     private Long id;
     
     @NotBlank
     @Size(max = 100)
-    @Column(name = "username", nullable = false, unique = true, length = 100)
     private String username;
     
     @NotBlank
     @Email
     @Size(max = 255)
-    @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
     
     @DateCreated
-    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
     
     // Default constructor
