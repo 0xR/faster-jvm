@@ -4,12 +4,12 @@
 
 Images built by `build-image.sh` scripts:
 
-| Framework | Image Type | Total Size | Main Component | Component Size | Base/Runtime | Notes |
-|-----------|-----------|------------|----------------|----------------|--------------|-------|
-| **Micronaut** | Native | **166 MB** | Native Executable | **106 MB** | Wolfi Base | Smallest overall image ⚡ |
-| **Ktor** | Native | **180 MB** | Native Executable | **50 MB** | Debian Bookworm | Smallest executable |
-| **Quarkus** | Native | **187 MB** | Native Executable | **114 MB** | UBI9 Micro | - |
-| **Spring Boot** | Native | **360 MB** | Native Executable | **149 MB** | UBI9 Minimal | Uses Cloud Native Buildpacks |
+| Framework | Image Type | Total Size | Main Component | Component Size | Base/Runtime | Runtime Memory | Notes |
+|-----------|-----------|------------|----------------|----------------|--------------|----------------|-------|
+| **Quarkus** | Native | **187 MB** | Native Executable | **114 MB** | UBI9 Micro | **11 MB** | Lowest memory usage ⚡ |
+| **Micronaut** | Native | **166 MB** | Native Executable | **106 MB** | Wolfi Base | **19 MB** | Smallest overall image |
+| **Ktor** | Native | **180 MB** | Native Executable | **50 MB** | Debian Bookworm | - | Smallest executable |
+| **Spring Boot** | Native | **360 MB** | Native Executable | **149 MB** | UBI9 Minimal | **101 MB** | Uses Cloud Native Buildpacks |
 
 ### Key Findings
 
