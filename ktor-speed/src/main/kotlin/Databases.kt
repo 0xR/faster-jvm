@@ -7,15 +7,22 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import io.vertx.pgclient.PgConnectOptions
+import io.vertx.pgclient.PgPool
+import io.vertx.sqlclient.PoolOptions
+import io.vertx.kotlin.coroutines.await
 import kotlinx.coroutines.runBlocking
 import java.sql.Connection
 import java.sql.DriverManager
+
+// Global pool instance (will be initialized in configureDatabases)
+lateinit var pgPool: PgPool
 
 fun Application.configureDatabases() {
     val dbConnection: Connection = connectToPostgres(embedded = true)
     val cityService = CityService(dbConnection)
     
-    // Configure Exposed database for users
+    // Configure Vert.x PostgreSQL pool for users
     configureUserDatabase()
     
     routing {
@@ -76,7 +83,7 @@ fun Application.configureDatabases() {
  * your application shuts down by calling [Connection.close]
  * */
 fun Application.connectToPostgres(embedded: Boolean): Connection {
-    Class.forName("org.postgresql.Driver")
+    Class.forName("org.h2.Driver")
     if (embedded) {
         log.info("Using embedded H2 database for testing; replace this flag to use postgres")
         return DriverManager.getConnection("jdbc:h2:mem:test;DB_CLOSE_DELAY=-1", "root", "")
@@ -91,17 +98,17 @@ fun Application.connectToPostgres(embedded: Boolean): Connection {
 }
 
 fun Application.configureUserDatabase() {
-    // Try environment variables first, then config file, then default to H2
-    val url = System.getenv("POSTGRES_URL") ?: try {
+    // Try environment variables first, then config file, then default to in-memory H2
+    val dbUrl = System.getenv("POSTGRES_URL") ?: try {
         environment.config.property("postgres.url").getString()
     } catch (e: Exception) {
-        "jdbc:h2:mem:user_test;DB_CLOSE_DELAY=-1"
+        null
     }
     
     val user = System.getenv("POSTGRES_USER") ?: try {
         environment.config.property("postgres.user").getString()
     } catch (e: Exception) {
-        "root"
+        "postgres"
     }
     
     val password = System.getenv("POSTGRES_PASSWORD") ?: try {
@@ -110,15 +117,49 @@ fun Application.configureUserDatabase() {
         ""
     }
     
-    log.info("Connecting to database at: $url with user: $user")
+    // Parse the JDBC URL to extract host, port, and database
+    // Expected format: jdbc:postgresql://host:port/database
+    val (host, port, database) = if (dbUrl != null && dbUrl.startsWith("jdbc:postgresql://")) {
+        val withoutPrefix = dbUrl.removePrefix("jdbc:postgresql://")
+        val parts = withoutPrefix.split("/")
+        val hostPort = parts[0].split(":")
+        Triple(hostPort[0], hostPort.getOrNull(1)?.toIntOrNull() ?: 5432, parts.getOrNull(1) ?: "postgres")
+    } else {
+        log.info("Using in-memory H2 database for user data (no PostgreSQL configured)")
+        // For H2, we won't use Vert.x pool - will be handled separately
+        Triple("localhost", 5432, "h2mem")
+    }
     
-    // Connect using Exposed
-    org.jetbrains.exposed.sql.Database.connect(url, user = user, password = password)
-    
-    // Create tables
-    runBlocking {
-        suspendTransaction {
-            org.jetbrains.exposed.sql.SchemaUtils.create(UserTable)
+    if (database != "h2mem") {
+        log.info("Configuring Vert.x PostgreSQL pool: host=$host, port=$port, database=$database, user=$user")
+        
+        val connectOptions = PgConnectOptions()
+            .setHost(host)
+            .setPort(port)
+            .setDatabase(database)
+            .setUser(user)
+            .setPassword(password)
+        
+        val poolOptions = PoolOptions()
+            .setMaxSize(10)
+        
+        pgPool = PgPool.pool(connectOptions, poolOptions)
+        
+        // Create table if it doesn't exist
+        runBlocking {
+            try {
+                pgPool.query("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id BIGSERIAL PRIMARY KEY,
+                        username VARCHAR(100) UNIQUE NOT NULL,
+                        email VARCHAR(255) UNIQUE NOT NULL,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """.trimIndent()).execute().await()
+                log.info("User table created or already exists")
+            } catch (e: Exception) {
+                log.error("Failed to create users table", e)
+            }
         }
     }
 }

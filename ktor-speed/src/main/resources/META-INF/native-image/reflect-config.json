@@ -46,13 +46,6 @@
     "allPublicFields": true
   },
   {
-    "name": "org.postgresql.Driver",
-    "allDeclaredConstructors": true,
-    "allPublicConstructors": true,
-    "allDeclaredMethods": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "org.slf4j.LoggerFactory",
     "allDeclaredMethods": true,
     "allPublicMethods": true
