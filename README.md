@@ -6,33 +6,32 @@ Images built by `build-image.sh` scripts:
 
 | Framework | Image Type | Total Size | Main Component | Component Size | Base/Runtime | Notes |
 |-----------|-----------|------------|----------------|----------------|--------------|-------|
-| **Quarkus** | Native | **139 MB** | Native Executable | **109 MB** | UBI9 Micro | Smallest overall image ⚡ |
-| **Ktor** | JVM | **228 MB** | Application JAR | 22.6 MB | JRE 21 (164 MB) | Smallest JAR |
-| **Micronaut** | Native | **238 MB** | Native Executable | **128 MB** | UBI9 Minimal | - |
-| **Spring Boot** | JVM* | **375 MB** | Application JARs | 56.9 MB | JRE 25 (275 MB) | *Uses Cloud Native Buildpacks |
+| **Micronaut** | Native | **166 MB** | Native Executable | **106 MB** | Wolfi Base | Smallest overall image ⚡ |
+| **Ktor** | Native | **180 MB** | Native Executable | **50 MB** | Debian Bookworm | Smallest executable |
+| **Quarkus** | Native | **187 MB** | Native Executable | **114 MB** | UBI9 Micro | - |
+| **Spring Boot** | Native | **360 MB** | Native Executable | **149 MB** | UBI9 Minimal | Uses Cloud Native Buildpacks |
 
 ### Key Findings
 
-1. **Quarkus Native** achieves the smallest overall image at 139 MB with a 109 MB native executable
-2. **Ktor JVM** is the smallest JVM-based image at 228 MB, with the smallest application JAR (22.6 MB)
-3. **Micronaut Native** produces a 238 MB image with a 128 MB native executable
-4. **Spring Boot** uses Cloud Native Buildpacks which created a JVM image (375 MB) despite the script requesting native compilation
-5. Native executables (109-128 MB) are compact but still larger than JARs (22-57 MB)
-6. JVM images require a full JRE/JDK (164-275 MB), which dominates the total image size
+1. **Micronaut Native** achieves the smallest overall image at 166 MB using Wolfi base image with docker-native packaging
+2. **Ktor Native** has the smallest executable (50 MB) but 180 MB total due to Debian Bookworm base
+3. **Quarkus Native** produces a 187 MB image with a 114 MB native executable on UBI9 Micro
+4. **Spring Boot Native** creates a 360 MB image with 149 MB executable using Cloud Native Buildpacks on UBI9 Minimal
+5. All frameworks now use native compilation for faster startup and lower memory footprint
+6. Native executable sizes range from 50-149 MB depending on the framework and optimization
 
 ### Image Breakdown
 
-**Native Images:**
-- Use minimal base images (UBI Micro/Minimal)
+**All images are now Native:**
+- Use minimal base images (Wolfi, UBI Micro/Minimal, Debian Bookworm)
 - Single native executable contains all application code
 - No JRE/JDK required at runtime
 - Faster startup times and lower memory footprint
-
-**JVM Images:**
-- Require full JRE (164-275 MB depending on version)
-- Application code as JAR files (22-57 MB)
-- Additional dependencies as separate JARs
-- More portable across different architectures
+- Base image choice significantly impacts total size:
+  - Wolfi Base (Micronaut): ~60 MB overhead
+  - UBI9 Micro (Quarkus): ~73 MB overhead  
+  - Debian Bookworm (Ktor): ~130 MB overhead
+  - UBI9 Minimal (Spring): ~211 MB overhead
 
 ---
 
